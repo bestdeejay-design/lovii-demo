@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="ru" data-zcode-design>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LOVII · Прототип чекаута #95 — доступность доставки и самовывоз</title>
+<style>
+	/* ===== Реальные токены lovii-app (src/scss/lovii-tokens.scss, светлая тема) ===== */
+	:root{
+		--lv-gradient-brand: linear-gradient(135deg,#d6336f 0%,#c92a6a 100%);
+		--lv-pink-dark:#c92a6a;
+		--lv-tiffany:#0abab5;
+		--lv-gold:#d4a854;
+		--lv-bg:#faf7f8;
+		--lv-ink:#1a1a1a;
+		--lv-dim:#8a7a84;
+		--lv-surface:#f8f8f8;
+		--lv-line:#cbc3b8;
+		--lv-line-strong:#b5aca1;
+		--lv-r-sm:12px; --lv-r-md:14px; --lv-r-lg:16px; --lv-r-xl:24px; --lv-r-pill:999px;
+		--lv-font:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+		--lv-on-brand:#ffffff;
+		--lv-disabled-text:#b3b5b7;
+		--background-other-disabled:#efedee;
+		--lv-green:#0abab5;
+		--lv-warn-bg:#fff4e0;
+		--lv-warn:#8a5a00;
+		/* Ручки сценария (управляются панелью) */
+		--demo-brand:#d6336f;
+	}
+	*{box-sizing:border-box;margin:0;padding:0}
+	body{
+		font-family:var(--lv-font);
+		background:#efe9ec;
+		display:flex;gap:28px;justify-content:center;align-items:flex-start;
+		padding:28px 16px;min-height:100vh;color:var(--lv-ink);
+	}
+	/* ===== Телефонный фрейм (капсула 480px как --lv-container) ===== */
+	.phone{
+		width:390px;background:var(--lv-bg);border-radius:40px;
+		box-shadow:0 24px 60px rgba(26,20,23,.35),0 0 0 10px #1e1f21;
+		overflow:hidden;position:relative;flex:0 0 auto;
+	}
+	.screen{height:780px;overflow-y:auto;scroll-behavior:smooth;padding-bottom:170px}
+	.screen::-webkit-scrollbar{width:0}
+	/* Шапка-подшапка (48px, канон) */
+	.sub{
+		height:48px;display:flex;align-items:center;gap:12px;padding:0 16px;
+		background:var(--lv-bg);position:sticky;top:0;z-index:5;
+		border-bottom:1px solid rgba(203,195,184,.35);
+	}
+	.sub .back{
+		width:34px;height:34px;border-radius:var(--lv-r-pill);background:var(--lv-surface);
+		display:flex;align-items:center;justify-content:center;cursor:pointer;border:1px solid var(--lv-line);
+	}
+	.sub .title{font-size:16px;font-weight:700;letter-spacing:-.2px}
+	/* Точка: логотип + имя */
+	.store{display:flex;align-items:center;gap:10px;padding:12px 16px 4px;cursor:pointer}
+	.store .logo{
+		width:40px;height:40px;border-radius:12px;background:var(--lv-gradient-brand);
+		display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:17px;
+		flex:0 0 auto;
+	}
+	.store .name{font-size:15px;font-weight:700}
+	.store .meta{font-size:12px;color:var(--lv-dim);margin-top:1px}
+	/* Сегмент-контрол (AppSegmentControl) */
+	.segment{
+		margin:12px 16px 0;background:var(--lv-surface);border:1px solid var(--lv-line);
+		border-radius:var(--lv-r-pill);display:flex;padding:3px;position:relative;
+	}
+	.segment button{
+		flex:1;border:0;background:transparent;padding:9px 0;border-radius:var(--lv-r-pill);
+		font-family:inherit;font-size:13.5px;font-weight:600;color:var(--lv-dim);cursor:pointer;
+		transition:.18s;
+	}
+	.segment button.on{background:#fff;color:var(--lv-ink);box-shadow:0 2px 8px rgba(26,20,23,.12)}
+	.segment button.off{opacity:.4;cursor:not-allowed;text-decoration:line-through}
+	/* Блок адреса / самовывоза */
+	.way{margin:10px 16px 0;background:#fff;border:1px solid var(--lv-line);border-radius:var(--lv-r-lg);padding:12px 14px}
+	.way .row{display:flex;align-items:center;gap:10px}
+	.way .ic{width:30px;height:30px;border-radius:10px;background:var(--lv-surface);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+	.way .lbl{font-size:13px;font-weight:600}
+	.way .sub2{font-size:12px;color:var(--lv-dim);margin-top:1px}
+	.way .chev{margin-left:auto;color:var(--lv-dim)}
+	/* Товары */
+	.goods{margin:10px 16px 0;background:#fff;border:1px solid var(--lv-line);border-radius:var(--lv-r-lg);padding:6px 14px}
+	.good{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(203,195,184,.3)}
+	.good:last-child{border-bottom:0}
+	.good .pic{width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,#fde8f1,#fbf0f5);display:flex;align-items:center;justify-content:center;font-size:22px}
+	.good .t{font-size:13.5px;font-weight:600}
+	.good .q{font-size:12px;color:var(--lv-dim)}
+	.good .p{margin-left:auto;font-size:13.5px;font-weight:700}
+	/* Строка недобора до доставки (прогресс) */
+	.upsell{margin:10px 16px 0;border-radius:var(--lv-r-lg);padding:11px 14px;background:#fde8f1;border:1px solid #f7c9da}
+	.upsell.hidden{display:none}
+	.upsell .u1{font-size:12.5px;font-weight:600;color:var(--lv-pink-dark)}
+	.upsell .u1 b{font-weight:800}
+	.upsell .bar{height:6px;border-radius:99px;background:#ffffff;margin-top:8px;overflow:hidden}
+	.upsell .bar i{display:block;height:100%;border-radius:99px;background:var(--lv-gradient-brand);transition:width .4s}
+	.upsell .u2{font-size:11px;color:#a8617f;margin-top:5px}
+	/* Маршрутная полоса с точками (Самовывоз → Доставка → Бесплатно) */
+	.mbar{position:relative;height:8px;border-radius:99px;background:#ffffff;margin-top:9px}
+	.mbar i{display:block;height:100%;border-radius:99px;background:var(--lv-gradient-brand);transition:width .4s}
+	.mbar .dot{
+		position:absolute;top:50%;width:12px;height:12px;border-radius:99px;
+		background:#fff;border:2.5px solid #e39ab8;transform:translate(-50%,-50%);
+	}
+	.mbar .dot.passed{background:var(--lv-pink-dark);border-color:var(--lv-pink-dark)}
+	.mbar .dot span{
+		position:absolute;bottom:14px;left:50%;transform:translateX(-50%);
+		font-size:9.5px;line-height:1.25;font-weight:600;color:var(--lv-pink-dark);
+		text-align:center;white-space:nowrap;
+	}
+	.mbar .dot:last-child span{left:auto;right:-4px;transform:none}
+	.mbar .dot.passed span{color:var(--lv-pink-dark)}
+	.cta.refresh{
+		background-image:none;background:#fff;color:var(--lv-tiffany);border:1.5px solid var(--lv-tiffany);
+	}
+	.cta.refresh .sub3{color:#8a7a84}
+	/* Причина недоступности доставки */
+	.reason{
+		margin:10px 16px 0;border-radius:var(--lv-r-lg);padding:11px 14px;
+		background:var(--lv-warn-bg);border:1px solid #ecd9b4;display:flex;gap:10px;align-items:flex-start;
+	}
+	.reason.hidden{display:none}
+	.reason .ric{flex:0 0 auto;margin-top:1px}
+	.reason .r1{font-size:12.5px;font-weight:700;color:var(--lv-warn)}
+	.reason .r2{font-size:11.5px;color:#a3793a;margin-top:2px}
+	/* Бонус */
+	.bonus{margin:10px 16px 0;background:#fff;border:1px solid var(--lv-line);border-radius:var(--lv-r-lg);padding:12px 14px;display:flex;align-items:center;gap:10px}
+	.bonus .t{font-size:13px;font-weight:600}
+	.bonus .s{font-size:11.5px;color:var(--lv-dim)}
+	.bonus .sw{margin-left:auto;width:44px;height:26px;border-radius:99px;background:var(--lv-gradient-brand);position:relative;flex:0 0 auto}
+	.bonus .sw i{position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:99px;background:#fff}
+	/* Итого + action bar */
+	.total{margin:12px 16px 0;background:#fff;border:1px solid var(--lv-line);border-radius:var(--lv-r-lg);padding:12px 14px}
+	.total .row{display:flex;justify-content:space-between;font-size:13px;color:var(--lv-dim);padding:3px 0}
+	.total .row.main{font-size:15px;color:var(--lv-ink);font-weight:800;padding-top:7px}
+	.total .row .val{font-weight:600;color:var(--lv-ink)}
+	.actionbar{
+		position:absolute;left:0;right:0;bottom:0;background:#fff;
+		border-radius:var(--lv-r-xl) var(--lv-r-xl) 0 0;box-shadow:0 -8px 30px rgba(26,20,23,.14);
+		padding:12px 16px calc(14px + env(safe-area-inset-bottom,0px));z-index:6;
+	}
+	.minnote{font-size:12px;color:var(--lv-warn);background:var(--lv-warn-bg);border-radius:10px;padding:7px 11px;margin-bottom:9px}
+	.minnote.hidden{display:none}
+	.minnote.pickup{background:#e6f5ec;color:#016f2a;border-color:#bfe8cf}
+	.cta{
+		width:100%;border:0;border-radius:var(--lv-r-pill);padding:15px 0;
+		font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;
+		background-image:var(--lv-gradient-brand);color:var(--lv-on-brand);transition:.18s;
+	}
+	.cta:active{filter:brightness(.94)}
+	.cta.dis{
+		background-image:none;background:var(--background-other-disabled);
+		color:var(--lv-disabled-text);border:1px solid var(--lv-line-strong);cursor:not-allowed;
+	}
+	.cta .sub3{display:block;font-size:11px;font-weight:500;margin-top:1px}
+	/* ===== Панель сценария (для владельца — не часть интерфейса покупателя) ===== */
+	.panel{
+		width:430px;background:#fff;border-radius:24px;padding:20px 22px;
+		box-shadow:0 16px 44px rgba(26,20,23,.18);font-family:var(--lv-font);
+		position:sticky;top:28px;max-height:92vh;overflow-y:auto;
+	}
+	.panel h1{font-size:17px;font-weight:800;letter-spacing:-.2px}
+	.panel .hint{font-size:12.5px;color:#6b6468;margin:6px 0 14px;line-height:1.45}
+	.panel h2{font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:#9a9298;margin:16px 0 8px;font-weight:800}
+	.scen{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+	.scen button{
+		border:1px solid #e2dbe0;background:#faf7f8;border-radius:12px;padding:9px 10px;
+		font-family:inherit;font-size:12px;font-weight:600;color:#4b4448;cursor:pointer;text-align:left;line-height:1.3;
+	}
+	.scen button.on{background:var(--lv-gradient-brand);color:#fff;border-color:transparent}
+	.knobs{display:flex;flex-direction:column;gap:9px}
+	.knob{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px}
+	.knob .k-label{color:#4b4448}
+	.knob .k-sub{display:block;font-size:10.5px;color:#9a9298;margin-top:1px}
+	.knob select{
+		font-family:inherit;font-size:12px;border:1px solid #e2dbe0;border-radius:9px;padding:5px 7px;background:#faf7f8;
+	}
+	.knob input[type=range]{width:150px;accent-color:var(--demo-brand)}
+	.knob .kval{font-weight:700;min-width:64px;text-align:right}
+	.logic{
+		font-size:11.5px;background:#faf7f8;border:1px solid #eee6ea;border-radius:10px;padding:9px 11px;
+		color:#6b6468;line-height:1.5;margin-top:12px;
+	}
+	.logic b{color:#4b4448}
+	.badge{display:inline-block;font-size:10px;font-weight:800;border-radius:6px;padding:2px 6px;margin-left:6px;vertical-align:1px}
+	.badge.lovii{background:#fde8f1;color:var(--lv-pink-dark)}
+	.badge.seller{background:#e0f7f6;color:#076562}
+	.tag{font-size:10.5px;color:#9a9298;margin-top:10px;line-height:1.5}
+</style>
+</head>
+<body>
+
+<!-- ================= ТЕЛЕФОН 1: КОРЗИНА (где покупатель застревает сегодня) ================= -->
+<div class="phone">
+	<div class="screen">
+		<div class="sub">
+			<div class="back" onclick="alert('Назад на витрину')">
+				<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M10 3L5 8l5 5" stroke="#1a1a1a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+			</div>
+			<div class="title">Корзина</div>
+		</div>
+
+		<div class="store">
+			<div class="logo">П</div>
+			<div>
+				<div class="name">Пышка · Белы Куна, 4к1</div>
+				<div class="meta" id="cartStoreMeta">Пекарня · 4,2 ★ · 1,2 км</div>
+			</div>
+		</div>
+
+		<!-- Состав корзины: степперы -->
+		<div class="goods" style="padding:6px 10px 6px 14px">
+			<div class="good">
+				<div class="pic">🥐</div>
+				<div><div class="t">Круассан с миндалём</div><div class="q">180 ₽</div></div>
+				<div style="margin-left:auto;display:flex;align-items:center;gap:10px">
+					<span style="width:26px;height:26px;border-radius:9px;background:var(--lv-surface);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--lv-dim)">−</span>
+					<b style="font-size:14px">1</b>
+					<span style="width:26px;height:26px;border-radius:9px;background:var(--lv-gradient-brand);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700">+</span>
+				</div>
+			</div>
+			<div class="good">
+				<div class="pic">🍞</div>
+				<div><div class="t">Хлеб на закваске</div><div class="q">110 ₽ · 2 шт</div></div>
+				<div style="margin-left:auto;display:flex;align-items:center;gap:10px">
+					<span style="width:26px;height:26px;border-radius:9px;background:var(--lv-surface);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--lv-dim)">−</span>
+					<b style="font-size:14px">2</b>
+					<span style="width:26px;height:26px;border-radius:9px;background:var(--lv-gradient-brand);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700">+</span>
+				</div>
+			</div>
+		</div>
+
+		<!-- Маршрутная полоса: Самовывоз → Доставка → Бесплатная доставка -->
+		<div class="upsell" id="cartRoute">
+			<div class="u1" id="routeLead">Добавьте ещё <b>200 ₽</b> до доставки</div>
+			<div class="mbar" id="routeBar"><i id="routeFill" style="width:30%"></i>
+				<div class="dot" id="dotPickup" style="left:33%"><span>Самовывоз<br>300 ₽</span></div>
+				<div class="dot" id="dotDelivery" style="left:66%"><span>Доставка<br>600 ₽</span></div>
+				<div class="dot" id="dotFree" style="left:100%"><span>Бесплатно<br>1 500 ₽</span></div>
+			</div>
+		</div>
+		<!-- Старый линейный вариант (чекаут) -->
+		<div class="upsell hidden" id="cartUpsell">
+			<div class="u1">Добавьте ещё <b id="cartUpsellSum">200 ₽</b> до минимальной суммы доставки</div>
+			<div class="bar"><i id="cartUpsellBar" style="width:66%"></i></div>
+			<div class="u2" id="cartUpsellSub">400 ₽ из 600 ₽ · доставка от 35 мин</div>
+		</div>
+
+		<!-- Причина: доставка недоступна в принципе (в корзине, до чекаута) -->
+		<div class="reason" id="cartReason">
+			<div class="ric">
+				<svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="7.4" stroke="#8a5a00" stroke-width="1.6"/><path d="M9 5.4v4.2" stroke="#8a5a00" stroke-width="1.8" stroke-linecap="round"/><circle cx="9" cy="12.4" r="1" fill="#8a5a00"/></svg>
+			</div>
+			<div>
+				<div class="r1" id="cartReasonTitle">Сейчас нет курьеров на линии</div>
+				<div class="r2" id="cartReasonText">Доставка из точки временно недоступна. Заказ можно оформить с самовывозом.</div>
+			</div>
+		</div>
+
+		<div class="total">
+			<div class="row main"><span>Итого</span><span id="cartTotal">400 ₽</span></div>
+		</div>
+	</div>
+
+	<!-- Action bar корзины: главная кнопка + явный самовывоз -->
+	<div class="actionbar">
+		<div class="minnote" id="cartNote"></div>
+		<button class="cta" id="cartCtaMain">
+			<span id="cartCtaTitle">Оформить заказ</span><span class="sub3" id="cartCtaSub"></span>
+		</button>
+	</div>
+</div>
+
+<!-- ================= ТЕЛЕФОН 2: ОФОРМЛЕНИЕ ЗАКАЗА ================= -->
+<div class="phone">
+	<div class="screen" id="screen">
+		<div class="sub">
+			<div class="back" onclick="alert('Назад в корзину')">
+				<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M10 3L5 8l5 5" stroke="#1a1a1a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+			</div>
+			<div class="title">Оформление заказа</div>
+		</div>
+
+		<div class="store" onclick="alert('Витрина точки «Пышка»')">
+			<div class="logo">П</div>
+			<div>
+				<div class="name">Пышка · Белы Куна, 4к1</div>
+				<div class="meta" id="storeMeta">Пекарня · 4,2 ★ · 1,2 км</div>
+			</div>
+		</div>
+
+		<div class="segment" id="segment">
+			<button id="segDelivery" onclick="setMode('delivery')">Доставка</button>
+			<button id="segPickup" onclick="setMode('pickup')">Самовывоз</button>
+		</div>
+
+		<!-- Способ: адрес или точка -->
+		<div class="way">
+			<div class="row" id="wayRow">
+				<div class="ic">
+					<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 14s5-4.1 5-7.6A5 5 0 0 0 3 6.4C3 9.9 8 14 8 14Z" stroke="#c92a6a" stroke-width="1.6"/><circle cx="8" cy="6.4" r="1.6" stroke="#c92a6a" stroke-width="1.6"/></svg>
+				</div>
+				<div>
+					<div class="lbl" id="wayTitle">Доставка по адресу</div>
+					<div class="sub2" id="waySub">Санкт-Петербург, Белы Куна, 15к2 · 1,2 км · 35–50 мин</div>
+				</div>
+				<div class="chev">
+					<svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M6 3l5 5-5 5" stroke="#8a7a84" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+				</div>
+			</div>
+		</div>
+
+		<!-- Строка-апселл: «доберите до доставки» (только если доставка возможна) -->
+		<div class="upsell" id="upsell">
+			<div class="u1">Добавьте ещё <b id="upsellSum">200 ₽</b> до минимальной суммы доставки</div>
+			<div class="bar"><i id="upsellBar" style="width:66%"></i></div>
+			<div class="u2" id="upsellSub">400 ₽ из 600 ₽ · доставка от 35 мин</div>
+		</div>
+
+		<!-- Причина: доставка недоступна в принципе -->
+		<div class="reason" id="reason">
+			<div class="ric">
+				<svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="7.4" stroke="#8a5a00" stroke-width="1.6"/><path d="M9 5.4v4.2" stroke="#8a5a00" stroke-width="1.8" stroke-linecap="round"/><circle cx="9" cy="12.4" r="1" fill="#8a5a00"/></svg>
+			</div>
+			<div>
+				<div class="r1" id="reasonTitle">Доставка недоступна</div>
+				<div class="r2" id="reasonText">Сейчас нет курьеров на линии рядом с точкой. Можно оформить самовывоз.</div>
+			</div>
+		</div>
+
+		<!-- Оплатить баллами -->
+		<div class="bonus">
+			<svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="2.5" y="4" width="15" height="12" rx="3" stroke="#c92a6a" stroke-width="1.6"/><path d="M2.5 8h15" stroke="#c92a6a" stroke-width="1.6"/><path d="M6 13h4" stroke="#c92a6a" stroke-width="1.6" stroke-linecap="round"/></svg>
+			<div>
+				<div class="t">Оплатить баллами</div>
+				<div class="s">Доступно 1 240 баллов</div>
+			</div>
+			<div class="sw"><i></i></div>
+		</div>
+
+		<!-- Состав -->
+		<div class="goods">
+			<div class="good">
+				<div class="pic">🥐</div>
+				<div><div class="t">Круассан с миндалём</div><div class="q">1 шт</div></div>
+				<div class="p">180 ₽</div>
+			</div>
+			<div class="good">
+				<div class="pic">🍞</div>
+				<div><div class="t">Хлеб на закваске</div><div class="q">2 шт</div></div>
+				<div class="p">220 ₽</div>
+			</div>
+		</div>
+
+		<!-- Итого -->
+		<div class="total">
+			<div class="row"><span>Товары</span><span class="val">400 ₽</span></div>
+			<div class="row" id="feeRow"><span>Доставка</span><span class="val" id="feeVal">Бесплатно</span></div>
+			<div class="row main"><span>Итого</span><span>400 ₽</span></div>
+		</div>
+	</div>
+
+	<!-- Action bar -->
+	<div class="actionbar">
+		<div class="minnote" id="minNote"></div>
+		<button class="cta" id="cta" onclick="place()"><span id="ctaTitle">Оформить заказ</span><span class="sub3" id="ctaSub"></span></button>
+	</div>
+</div>
+
+<!-- ================= ПАНЕЛЬ СЦЕНАРИЯ (инструмент владельца) ================= -->
+<div class="panel">
+	<h1>Прототип #95 · Честная доступность доставки</h1>
+	<p class="hint">
+		Экран справа — целевое поведение чекаута покупателя (токены lovii-app, вёрстка CreateOrder).
+		Ниже — ручки точки, как в b2b-настройках МСП + состояние линии курьеров Лови (#54, радиусная модель #85).
+		Меняй — экран пересчитывается по логике SPEC v2.
+	</p>
+
+	<h2>Готовые сценарии</h2>
+	<div class="scen" id="scenarios"></div>
+
+	<h2>Настройки точки (b2b МСП)</h2>
+	<div class="knobs">
+		<div class="knob">
+			<span class="k-label">Мин. сумма доставки<span class="k-sub">min_order_amount (пол: ниже → платформенный дефолт 600 ₽)</span></span>
+			<input type="range" id="minD" min="0" max="2000" step="100" value="600" oninput="render()">
+			<span class="kval" id="minDv">600 ₽</span>
+		</div>
+		<div class="knob">
+			<span class="k-label">Мин. сумма самовывоза<span class="k-sub">min_order_amount_pickup (0 = порога нет)</span></span>
+			<input type="range" id="minP" min="0" max="1000" step="100" value="0" oninput="render()">
+			<span class="kval" id="minPv">нет</span>
+		</div>
+		<div class="knob">
+			<span class="k-label">Канал доставки<span class="k-sub">delivery_available (тумблер точки)</span></span>
+			<select id="channel" onchange="render()">
+				<option value="on">Включён</option>
+				<option value="off">Выключен</option>
+			</select>
+		</div>
+		<div class="knob">
+			<span class="k-label">Зоны доставки<span class="k-sub">delivery_zone (адрес покупателя в зоне?)</span></span>
+			<select id="zone" onchange="render()">
+				<option value="in">Адрес в зоне</option>
+				<option value="out">Адрес вне зоны</option>
+				<option value="none">Зон не задано</option>
+			</select>
+		</div>
+		<div class="knob">
+			<span class="k-label">Способ доставки<span class="k-sub">courier_platform_enabled → «Курьеры Лови» или «Силами продавца»</span></span>
+			<select id="method" onchange="render()">
+				<option value="lovii">Курьеры Лови</option>
+				<option value="seller">Силами продавца</option>
+			</select>
+		</div>
+		<div class="knob">
+			<span class="k-label">Курьеры на линии<span class="k-sub">#54: approved + смена + точка в радиусе (ST_DWithin)</span></span>
+			<select id="couriers" onchange="render()">
+				<option value="yes">Есть (3 в радиусе)</option>
+				<option value="no">Нет (линия пуста)</option>
+			</select>
+		</div>
+		<div class="knob">
+			<span class="k-label">Корзина покупателя<span class="k-sub">сумма товаров — двигай и смотри недобор</span></span>
+			<input type="range" id="cart" min="100" max="2000" step="50" value="400" oninput="render()">
+			<span class="kval" id="cartv">400 ₽</span>
+		</div>
+		<div class="knob">
+			<span class="k-label">Бесплатная доставка от<span class="k-sub">free_from зоны точки (0 = не показывать точку)</span></span>
+			<input type="range" id="freeFrom" min="0" max="3000" step="500" value="1500" oninput="render()">
+			<span class="kval" id="freeFromv">1 500 ₽</span>
+		</div>
+		<div class="knob">
+			<span class="k-label">Возраст корзины<span class="k-sub">старше 2 минут → кнопка «Обновить» (тихий пересчёт)</span></span>
+			<select id="stale" onchange="render()">
+				<option value="fresh">Свежая (&lt;2 мин)</option>
+				<option value="stale">Устарела (&gt;2 мин)</option>
+			</select>
+		</div>
+		<div class="knob">
+			<span class="k-label">Способ выбран покупателем</span>
+			<select id="mode" onchange="setMode(this.value)">
+				<option value="delivery">Доставка</option>
+				<option value="pickup">Самовывоз</option>
+			</select>
+		</div>
+	</div>
+
+	<div class="logic" id="logicBox"></div>
+	<p class="tag">
+		Логика экрана = SPEC v2 (#95): доставка обещается только при
+		<b>канал → зоны → (для «Курьеров Лови» — линия #54)</b>; строка недобора — только когда доставка
+		реально возможна; самовывоз — всегда видимое действие, свой порог отдельно (0 = без минимума);
+		финальный арбитр — сервер на «Оформить» (гонка «курьер вышел со смены»).
+	</p>
+</div>
+
+<script>
+	var cartTotal = 400;
+
+	function fmt(n){ return n.toLocaleString("ru-RU") + " ₽"; }
+
+	function state(){
+		return {
+			minD: +document.getElementById("minD").value,
+			minP: +document.getElementById("minP").value,
+			channel: document.getElementById("channel").value,
+			zone: document.getElementById("zone").value,
+			method: document.getElementById("method").value,
+			couriers: document.getElementById("couriers").value,
+			cart: +document.getElementById("cart").value,
+			mode: document.getElementById("mode").value
+		};
+	}
+
+	/* Серверная семантика (SPEC v2): честный reason доступности доставки */
+	function deliveryAvailability(s){
+		if (s.channel === "off") return { ok:false, reason:"channel_disabled",
+			t:"Точка не доставляет", x:"Доставка выключена в настройках точки. Можно оформить самовывоз." };
+		if (s.zone === "none") return { ok:false, reason:"no_delivery_zone",
+			t:"Зоны доставки не заданы", x:"Точка пока не настроила зоны доставки. Можно оформить самовывоз." };
+		if (s.zone === "out") return { ok:false, reason:"out_of_zone",
+			t:"Адрес вне зоны доставки", x:"Точка не доставляет по этому адресу (1,2 км — за пределами зон). Можно оформить самовывоз." };
+		if (s.method === "lovii" && s.couriers === "no") return { ok:false, reason:"no_couriers_on_line",
+			t:"Сейчас нет курьеров на линии", x:"Рядом с точкой нет курьеров Лови на смене. Можно оформить самовывоз — или попробовать позже." };
+		return { ok:true, reason:null, t:"", x:"" };
+	}
+
+	function effectiveDeliveryMin(s){
+		/* платформенный пол 500, дефолт 600 (MinOrderPolicy::effective) */
+		return (s.minD === 0 || s.minD < 500) ? 600 : s.minD;
+	}
+	function effectivePickupMin(s){
+		return s.minP === 0 ? null : s.minP; /* канон 04.12: 0/NULL = порога нет */
+	}
+
+	function setMode(m){
+		document.getElementById("mode").value = m;
+		render();
+		document.getElementById("screen").scrollTop = 0;
+	}
+
+	function place(){
+		var s = state(), d = deliveryAvailability(s);
+		if (s.mode === "delivery"){
+			if (!d.ok) { alert("Сервер отклонит: " + d.reason); return; }
+			if (s.cart < effectiveDeliveryMin(s)) { alert("Сервер отклонит: min_order_amount_not_met (доставка)"); return; }
+		} else {
+			var pm = effectivePickupMin(s);
+			if (pm !== null && s.cart < pm) { alert("Сервер отклонит: min_order_amount_not_met (самовывоз)"); return; }
+		}
+		alert("Заказ оформлен ✓ (мок-переход к оплате)");
+	}
+
+	function render(){
+		var s = state();
+		cartTotal = s.cart;
+		var d = deliveryAvailability(s);
+		var dmin = effectiveDeliveryMin(s);
+		var pmin = effectivePickupMin(s);
+
+		document.getElementById("minDv").textContent = s.minD === 0 ? "нет → 600 ₽" : fmt(s.minD);
+		document.getElementById("minPv").textContent = s.minP === 0 ? "нет" : fmt(s.minP);
+		document.getElementById("cartv").textContent = fmt(s.cart);
+
+		/* Сегмент */
+		var segD = document.getElementById("segDelivery"), segP = document.getElementById("segPickup");
+		segD.classList.toggle("on", s.mode === "delivery");
+		segP.classList.toggle("on", s.mode === "pickup");
+		segD.classList.remove("off"); segP.classList.remove("off");
+
+		/* Способ-строка */
+		document.getElementById("wayTitle").textContent = s.mode === "delivery" ? "Доставка по адресу" : "Самовывоз из точки";
+		document.getElementById("waySub").textContent = s.mode === "delivery"
+			? "Санкт-Петербург, Белы Куна, 15к2 · 1,2 км · 35–50 мин"
+			: "Белы Куна, 4к1 · готовность 20–30 мин · бесплатно";
+		document.getElementById("feeRow").style.display = s.mode === "delivery" ? "flex" : "none";
+
+		/* Способ доставки — бейдж на карточке точки */
+		document.getElementById("storeMeta").innerHTML = "Пекарня · 4,2 ★ · 1,2 км · <span style=\"font-weight:700;color:"
+			+ (s.method === "lovii" ? "var(--lv-pink-dark)" : "var(--lv-tiffany)") + "\">"
+			+ (s.method === "lovii" ? "Курьеры Лови" : "Доставка силами продавца") + "</span>";
+
+		/* Апселл-строка: только когда доставка возможна и выбрана/доступна */
+		var upsell = document.getElementById("upsell");
+		var reason = document.getElementById("reason");
+		var shortfallD = Math.max(0, dmin - s.cart);
+		var showUpsell = d.ok && s.mode === "delivery" && shortfallD > 0;
+		upsell.classList.toggle("hidden", !showUpsell);
+		if (showUpsell){
+			document.getElementById("upsellSum").textContent = fmt(shortfallD);
+			document.getElementById("upsellBar").style.width = Math.min(100, Math.round(s.cart / dmin * 100)) + "%";
+			document.getElementById("upsellSub").textContent = fmt(s.cart) + " из " + fmt(dmin) + " · доставка от 35 мин";
+		}
+
+		/* Причина недоступности: показывается когда доставка честно недоступна */
+		var showReason = !d.ok;
+		reason.classList.toggle("hidden", !showReason);
+		if (showReason){
+			document.getElementById("reasonTitle").textContent = d.t;
+			document.getElementById("reasonText").textContent = d.x;
+		}
+
+		/* CTA */
+		var cta = document.getElementById("cta"), ctaT = document.getElementById("ctaTitle"), ctaS = document.getElementById("ctaSub");
+		var note = document.getElementById("minNote");
+		note.className = "minnote"; note.classList.remove("hidden");
+
+		if (s.mode === "delivery"){
+			if (!d.ok){
+				ctaT.textContent = "Оформить самовывоз";
+				ctaS.textContent = "доставка недоступна · " + d.t.toLowerCase();
+				cta.classList.remove("dis");
+				note.classList.add("hidden"); note.textContent = "";
+				/* Пользователь на «Доставке» — тап ведёт на самовывоз */
+				cta.onclick = function(){ setMode("pickup"); };
+			} else if (shortfallD > 0){
+				ctaT.textContent = "Оформить доставку";
+				ctaS.textContent = "не хватает " + fmt(shortfallD) + " до минимума";
+				cta.classList.add("dis"); cta.onclick = place;
+				note.textContent = "Минимальная сумма заказа — " + fmt(dmin) + ". Добавьте ещё на " + fmt(shortfallD) + " ₽";
+			} else {
+				ctaT.textContent = "Оформить доставку";
+				ctaS.textContent = fmt(s.cart) + " · от 35 мин";
+				cta.classList.remove("dis"); cta.onclick = place;
+				note.classList.add("hidden");
+			}
+		} else {
+			/* Самовывоз */
+			var shortfallP = pmin === null ? 0 : Math.max(0, pmin - s.cart);
+			if (shortfallP > 0){
+				ctaT.textContent = "Оформить самовывоз";
+				ctaS.textContent = "не хватает " + fmt(shortfallP) + " до минимума";
+				cta.classList.add("dis"); cta.onclick = place;
+				note.textContent = "Минимальная сумма самовывоза — " + fmt(pmin) + ". Добавьте ещё на " + fmt(shortfallP) + " ₽";
+			} else {
+				ctaT.textContent = "Оформить самовывоз";
+				ctaS.textContent = fmt(s.cart) + " · готовность 20–30 мин · бесплатно";
+				cta.classList.remove("dis"); cta.onclick = place;
+				/* Никакой плашки при pmin=null — канон «0/пусто = порога нет» */
+				if (pmin !== null){ note.classList.add("hidden"); }
+				else { note.classList.add("hidden"); }
+				note.textContent = "";
+			}
+		}
+
+		/* Пояснение логики для владельца */
+		var why = [];
+		why.push("Шаги: канал " + (s.channel === "on" ? "✓" : "✗ выключен")
+			+ " → зоны " + (s.zone === "in" ? "✓ адрес в зоне" : s.zone === "out" ? "✗ адрес вне зоны" : "✗ не заданы")
+			+ " → " + (s.method === "lovii"
+				? "«Курьеры Лови»: линия #54 " + (s.couriers === "yes" ? "✓ есть (3 в радиусе)" : "✗ пуста")
+				: "«Силами продавца» — линию не спрашиваем"));
+		why.push("Порог доставки " + fmt(dmin) + " (эффективный) · порог самовывоза " + (pmin === null ? "нет (0 → не показываем ничего)" : fmt(pmin)));
+		why.push(s.mode === "delivery"
+			? (d.ok ? "CTA «Доставка» " + (shortfallD > 0 ? "disabled + строка недобора" : "активна")
+				: "CTA ведёт на самовывоз — доставку не обещаем")
+			: "CTA «Самовывоз» " + (shortfallP > 0 ? "disabled, свой недобор" : "активна, плашки нет (порог " + (pmin === null ? "0" : fmt(pmin)) + ")"));
+		if (!d.ok && s.mode === "delivery") why.push("Строка причины вместо апселла: «" + d.t + "»");
+		document.getElementById("logicBox").innerHTML = "<b>Сейчас на экране:</b><br>· " + why.join("<br>· ");
+
+		renderCart(s, d, dmin, pmin);
+	}
+
+	/* ===== КОРЗИНА (первый экран): та же семантика, ДО чекаута ===== */
+	function renderCart(s, d, dmin, pmin){
+		document.getElementById("cartStoreMeta").innerHTML = document.getElementById("storeMeta").innerHTML;
+		document.getElementById("cartTotal").textContent = fmt(s.cart);
+		var freeFrom = +document.getElementById("freeFrom").value;
+		document.getElementById("freeFromv").textContent = freeFrom === 0 ? "нет" : fmt(freeFrom);
+
+		var route = document.getElementById("cartRoute"), reason = document.getElementById("cartReason");
+		var shortfallD = Math.max(0, dmin - s.cart);
+
+		/* Маршрутная полоса: показываем когда доставка возможна; масштаб — до самой дальней цели */
+		var goals = [];
+		if (pmin !== null && pmin > 0) goals.push({v:pmin, lbl:"Самовывоз<br>"+fmt(pmin), el:"dotPickup"});
+		goals.push({v:dmin, lbl:"Доставка<br>"+fmt(dmin), el:"dotDelivery"});
+		if (freeFrom > 0 && freeFrom > dmin) goals.push({v:freeFrom, lbl:"Бесплатно<br>"+fmt(freeFrom), el:"dotFree"});
+		var scale = goals[goals.length-1].v * 1.0;
+		var showRoute = d.ok;
+		route.classList.toggle("hidden", !showRoute);
+		reason.classList.toggle("hidden", d.ok);
+		if (!d.ok){
+			document.getElementById("cartReasonTitle").textContent = d.t;
+			document.getElementById("cartReasonText").textContent = d.x;
+		}
+		if (showRoute){
+			goals.forEach(function(g){
+				var dot = document.getElementById(g.el);
+				dot.style.display = "block";
+				dot.style.left = Math.min(100, Math.round(g.v / scale * 100)) + "%";
+				dot.classList.toggle("passed", s.cart >= g.v);
+				dot.querySelector("span").innerHTML = g.lbl;
+			});
+			document.getElementById("dotPickup").style.display = (pmin !== null && pmin > 0) ? "block" : "none";
+			document.getElementById("routeFill").style.width = Math.min(100, Math.round(s.cart / scale * 100)) + "%";
+			var lead = document.getElementById("routeLead");
+			if (s.cart < dmin) lead.innerHTML = "Добавьте ещё <b>" + fmt(dmin - s.cart) + "</b> до доставки";
+			else if (freeFrom > 0 && freeFrom > dmin && s.cart < freeFrom) lead.innerHTML = "Ещё <b>" + fmt(freeFrom - s.cart) + "</b> — и доставка <b>бесплатно</b>";
+			else lead.innerHTML = "<b>Бесплатная доставка достигнута ✓</b>";
+		}
+
+		/* ОДНА кнопка корзины: действие подстраивается под состояние доставки */
+		var main = document.getElementById("cartCtaMain"), mainT = document.getElementById("cartCtaTitle"), mainS = document.getElementById("cartCtaSub");
+		var note = document.getElementById("cartNote");
+		note.className = "minnote"; note.textContent = "";
+		var pickupBlocked = pmin !== null && s.cart < pmin;
+
+		/* Возраст корзины >2 минут: кнопка = «Обновить» (тихий пересчёт данных),
+		   любые решения о способе — только на свежих данных */
+		if (document.getElementById("stale").value === "stale"){
+			main.classList.add("refresh");
+			main.classList.remove("dis");
+			mainT.textContent = "⟳ Обновить";
+			mainS.textContent = "корзине больше 2 минут — проверим доставку и суммы";
+			main.onclick = function(){
+				document.getElementById("stale").value = "fresh";
+				render();
+			};
+			note.textContent = "";
+			return;
+		}
+		main.classList.remove("refresh");
+
+		if (d.ok && s.cart >= dmin){
+			/* Доставка целиком доступна — обычный заказ */
+			main.classList.remove("dis");
+			mainT.textContent = "Оформить заказ";
+			mainS.textContent = "доставка от 35 мин";
+			main.onclick = function(){ cartPlace("delivery"); };
+			note.classList.add("hidden");
+		} else if (d.ok && !pickupBlocked){
+			/* Доставка возможна, но недобор: кнопка ЯВНО превращается в самовывоз,
+			   недобор доставки остаётся на строке-апселле сверху */
+			main.classList.remove("dis");
+			mainT.textContent = "Оформить самовывоз";
+			mainS.textContent = "доставка — от " + fmt(dmin) + " · готовность 20–30 мин · бесплатно";
+			main.onclick = function(){ cartPlace("pickup"); };
+			note.classList.add("hidden");
+		} else if (d.ok){
+			/* Недобор и на доставке, и на самовывозе — честный disabled */
+			main.classList.add("dis");
+			mainT.textContent = "Оформить самовывоз";
+			mainS.textContent = "не хватает " + fmt(pmin - s.cart) + " до минимума самовывоза";
+			main.onclick = null;
+			note.textContent = "";
+		} else {
+			/* Доставка недоступна в принципе — кнопка самовывоза */
+			if (pickupBlocked){
+				main.classList.add("dis");
+				mainT.textContent = "Оформить самовывоз";
+				mainS.textContent = "не хватает " + fmt(pmin - s.cart) + " до минимума самовывоза";
+				main.onclick = null;
+			} else {
+				main.classList.remove("dis");
+				mainT.textContent = "Оформить самовывоз";
+				mainS.textContent = fmt(s.cart) + " · готовность 20–30 мин · бесплатно";
+				main.onclick = function(){ cartPlace("pickup"); };
+			}
+			note.textContent = "";
+		}
+	}
+
+	function cartPlace(mode){
+		var s = state();
+		var pmin = effectivePickupMin(s);
+		if (mode === "delivery"){
+			alert("Переход к «Оформлению заказа» с доставкой ✓");
+		} else {
+			if (pmin !== null && s.cart < pmin){ alert("Сервер отклонит: min_order_amount_not_met (самовывоз)"); return; }
+			alert("Переход к «Оформлению заказа» с самовывозом ✓ (порог самовывоза: " + (pmin === null ? "нет" : fmt(pmin)) + ")");
+		}
+	}
+
+	/* ===== Сценарии ===== */
+	var SCEN = [
+		{ n:"Сегодняшний кейс: Пышка 400 ₽", v:{minD:600,minP:0,channel:"on",zone:"in",method:"lovii",couriers:"no",cart:400,mode:"delivery"} },
+		{ n:"Недобор, но линия есть", v:{minD:600,minP:0,channel:"on",zone:"in",method:"lovii",couriers:"yes",cart:400,mode:"delivery"} },
+		{ n:"Курьеров нет вообще", v:{minD:600,minP:0,channel:"on",zone:"in",method:"lovii",couriers:"no",cart:800,mode:"delivery"} },
+		{ n:"Точка не доставляет", v:{minD:600,minP:0,channel:"off",zone:"in",method:"seller",couriers:"yes",cart:400,mode:"delivery"} },
+		{ n:"Адрес вне зоны", v:{minD:600,minP:0,channel:"on",zone:"out",method:"lovii",couriers:"yes",cart:800,mode:"delivery"} },
+		{ n:"Зон не задано", v:{minD:600,minP:0,channel:"on",zone:"none",method:"seller",couriers:"yes",cart:400,mode:"delivery"} },
+		{ n:"Всё ок — доставляем", v:{minD:600,minP:0,channel:"on",zone:"in",method:"lovii",couriers:"yes",cart:800,mode:"delivery"} },
+		{ n:"Самовывоз с порогом 300", v:{minD:600,minP:300,channel:"on",zone:"in",method:"lovii",couriers:"yes",cart:200,mode:"pickup"} },
+	];
+	var sc = document.getElementById("scenarios");
+	SCEN.forEach(function(x,i){
+		var b = document.createElement("button");
+		b.textContent = x.n;
+		b.onclick = function(){
+			Object.entries(x.v).forEach(function(kv){
+				var el = document.getElementById(kv[0]);
+				if (el) el.value = kv[1];
+			});
+			render();
+			sc.querySelectorAll("button").forEach(function(bb){bb.classList.remove("on")});
+			b.classList.add("on");
+		};
+		sc.appendChild(b);
+	});
+
+	render();
+</script>
+</body>
+</html>

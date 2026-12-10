@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ru" data-zcode-design>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LOVII · Каталог демо и прототипов</title>
+<style>
+	:root{
+		--grad:linear-gradient(135deg,#d6336f 0%,#c92a6a 100%);
+		--ink:#1a1a1a;--dim:#8a7a84;--bg:#faf7f8;--card:#fff;--line:#eee6ea;
+		--tiffany:#0abab5;
+	}
+	*{box-sizing:border-box;margin:0;padding:0}
+	body{font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);padding:32px 18px 64px}
+	.wrap{max-width:860px;margin:0 auto}
+	h1{font-size:24px;letter-spacing:-.4px;margin-bottom:6px}
+	.sub{color:var(--dim);font-size:14px;line-height:1.5;margin-bottom:24px}
+	.hero{
+		background:var(--grad);border-radius:20px;color:#fff;padding:22px 24px;margin-bottom:26px;
+	}
+	.hero .t{font-size:18px;font-weight:800;margin-bottom:4px}
+	.hero .d{font-size:13px;opacity:.92;line-height:1.5}
+	.hero a{display:inline-block;margin-top:12px;background:#fff;color:var(--pink,#c92a6a);border-radius:999px;
+		padding:9px 18px;font-weight:700;font-size:13px;text-decoration:none}
+	h2{font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:var(--dim);margin:26px 0 10px;font-weight:800}
+	.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+	a.card{
+		background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;text-decoration:none;color:inherit;
+		display:block;transition:.15s;
+	}
+	a.card:hover{box-shadow:0 8px 24px rgba(26,20,23,.10);transform:translateY(-1px)}
+	.card .t{font-size:14px;font-weight:700;margin-bottom:4px}
+	.card .d{font-size:12px;color:var(--dim);line-height:1.45}
+	.card .tag{display:inline-block;margin-top:8px;font-size:10.5px;font-weight:800;border-radius:6px;padding:2px 7px}
+	.tag.new{background:#e6f5ec;color:#016f2a}
+	.tag.live{background:#e0f7f6;color:#076562}
+	.tag.proto{background:#fde8f1;color:#c92a6a}
+	footer{margin-top:34px;font-size:11.5px;color:var(--dim);line-height:1.5}
+</style>
+</head>
+<body>
+<div class="wrap">
+	<h1>LOVII · Демо и прототипы</h1>
+	<p class="sub">Единый каталог демо-страниц проекта: витрина, тур по экранам, дизайн-система и интерактивные прототипы решений. Обновляется координатором; источник — репозиторий lovii_demo (GitHub Pages).</p>
+
+	<div class="hero">
+		<div class="t">🔥 Новое · Честная доступность доставки (#95)</div>
+		<div class="d">Интерактивный прототип корзины и оформления заказа: маршрутная полоса «Самовывоз → Доставка → Бесплатная доставка», одна адаптивная кнопка, честное определение доступности доставки (канал → зоны → курьеры на линии #54), «Обновить» для устаревшей корзины. Панель справа — ручки точки как в b2b-настройках МСП.</div>
+		<a href="checkout-95.html">Открыть прототип →</a>
+	</div>
+
+	<h2>Прототипы решений</h2>
+	<div class="grid">
+		<a class="card" href="checkout-95.html">
+			<div class="t">Корзина и чекаут #95</div>
+			<div class="d">Доступность доставки + самовывоз как действие. 2 экрана, панель сценариев, 9 готовых кейсов.</div>
+			<span class="tag proto">прототип · 10.12</span>
+		</a>
+	</div>
+
+	<h2>Витрина и тур</h2>
+	<div class="grid">
+		<a class="card" href="../index.html">
+			<div class="t">Демо-витрина «Лови»</div>
+			<div class="d">Главная, каталог, карточка товара, корзина, профиль — рабочее демо покупательского пути.</div>
+			<span class="tag live">демо</span>
+		</a>
+		<a class="card" href="../tour/">
+			<div class="t">Тур по экранам</div>
+			<div class="d">Кадры живого staging с аннотациями: витрина, акции МСП, карточки, корзина.</div>
+			<span class="tag live">тур</span>
+		</a>
+		<a class="card" href="../screen-map/">
+			<div class="t">Карта экранов</div>
+			<div class="d">Полный реестр экранов покупателя и кабинетов с ссылками на разделы демо.</div>
+			<span class="tag live">карта</span>
+		</a>
+	</div>
+
+	<h2>Дизайн-система</h2>
+	<div class="grid">
+		<a class="card" href="../design/ds/index.html">
+			<div class="t">Галерея утверждённых блоков</div>
+			<div class="d">14 блоков и компонентов, прошедших приёмку (28.09): хедер, категории, товары, корзина.</div>
+			<span class="tag live">DS</span>
+		</a>
+		<a class="card" href="../design/playground.html">
+			<div class="t">Playground</div>
+			<div class="d">Интерактивные площадки компонентов: бейджи, хедер, категории, товары, поиск, точки, заказы.</div>
+			<span class="tag live">playground</span>
+		</a>
+	</div>
+
+	<footer>
+		Демо-стенд lovii.mobiap.com · GitHub Pages · репозиторий bestdeejay-design/lovii_demo ·
+		прототипы собираются в workspace координатора и публикуются сюда после приёмки владельцем.
+	</footer>
+</div>
+</body>
+</html>
