@@ -526,11 +526,22 @@
 		document.getElementById("minPv").textContent = s.minP === 0 ? "нет" : fmt(s.minP);
 		document.getElementById("cartv").textContent = fmt(s.cart);
 
-		/* Сегмент */
+		/* Сегмент: «Доставка» неактивна, когда доставка недоступна ИЛИ сумма не дотягивает
+		   (текущий функционал) — покупатель честно ведётся на рабочий способ */
 		var segD = document.getElementById("segDelivery"), segP = document.getElementById("segPickup");
+		var deliverySegmentOk = d.ok && s.cart >= dmin;
+		var pickupSegmentOk = !(pmin !== null && s.cart < pmin);
 		segD.classList.toggle("on", s.mode === "delivery");
 		segP.classList.toggle("on", s.mode === "pickup");
-		segD.classList.remove("off"); segP.classList.remove("off");
+		segD.classList.toggle("off", !deliverySegmentOk);
+		segD.disabled = !deliverySegmentOk;
+		segP.classList.toggle("off", !pickupSegmentOk);
+		segP.disabled = !pickupSegmentOk;
+		if (!deliverySegmentOk && s.mode === "delivery" && pickupSegmentOk){
+			/* авто-переход на самовывоз, как переключатель способов уже делает */
+			document.getElementById("mode").value = "pickup";
+			s.mode = "pickup";
+		}
 
 		/* Способ-строка */
 		document.getElementById("wayTitle").textContent = s.mode === "delivery" ? "Доставка по адресу" : "Самовывоз из точки";
@@ -571,20 +582,19 @@
 
 		if (s.mode === "delivery"){
 			if (!d.ok){
-				ctaT.textContent = "Оформить самовывоз";
-				ctaS.textContent = "доставка недоступна · " + d.t.toLowerCase();
+				ctaT.textContent = "Оплатить " + fmt(s.cart);
+				ctaS.textContent = "самовывоз · доставка недоступна (" + d.t.toLowerCase() + ")";
 				cta.classList.remove("dis");
 				note.classList.add("hidden"); note.textContent = "";
-				/* Пользователь на «Доставке» — тап ведёт на самовывоз */
-				cta.onclick = function(){ setMode("pickup"); };
+				cta.onclick = place;
 			} else if (shortfallD > 0){
-				ctaT.textContent = "Оформить доставку";
-				ctaS.textContent = "не хватает " + fmt(shortfallD) + " до минимума";
+				ctaT.textContent = "Оформить заказ";
+				ctaS.textContent = "не хватает " + fmt(shortfallD) + " до минимума доставки";
 				cta.classList.add("dis"); cta.onclick = place;
 				note.textContent = "Минимальная сумма заказа — " + fmt(dmin) + ". Добавьте ещё на " + fmt(shortfallD) + " ₽";
 			} else {
-				ctaT.textContent = "Оформить доставку";
-				ctaS.textContent = fmt(s.cart) + " · от 35 мин";
+				ctaT.textContent = "Оплатить " + fmt(s.cart);
+				ctaS.textContent = "доставка от 35 мин";
 				cta.classList.remove("dis"); cta.onclick = place;
 				note.classList.add("hidden");
 			}
@@ -592,18 +602,15 @@
 			/* Самовывоз */
 			var shortfallP = pmin === null ? 0 : Math.max(0, pmin - s.cart);
 			if (shortfallP > 0){
-				ctaT.textContent = "Оформить самовывоз";
-				ctaS.textContent = "не хватает " + fmt(shortfallP) + " до минимума";
+				ctaT.textContent = "Оформить заказ";
+				ctaS.textContent = "не хватает " + fmt(shortfallP) + " до минимума самовывоза";
 				cta.classList.add("dis"); cta.onclick = place;
 				note.textContent = "Минимальная сумма самовывоза — " + fmt(pmin) + ". Добавьте ещё на " + fmt(shortfallP) + " ₽";
 			} else {
-				ctaT.textContent = "Оформить самовывоз";
-				ctaS.textContent = fmt(s.cart) + " · готовность 20–30 мин · бесплатно";
+				ctaT.textContent = "Оплатить " + fmt(s.cart);
+				ctaS.textContent = "самовывоз · готовность 20–30 мин · бесплатно";
 				cta.classList.remove("dis"); cta.onclick = place;
-				/* Никакой плашки при pmin=null — канон «0/пусто = порога нет» */
-				if (pmin !== null){ note.classList.add("hidden"); }
-				else { note.classList.add("hidden"); }
-				note.textContent = "";
+				note.classList.add("hidden");
 			}
 		}
 
