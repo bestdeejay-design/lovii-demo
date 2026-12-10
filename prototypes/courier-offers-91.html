@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="ru" data-zcode-design>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LOVII · Прототип #91 — карточки офферов в кабинете курьера (4 варианта)</title>
+<style>
+	:root{
+		--lv-pink:#f64a8a; --lv-pink-dark:#c92a6a;
+		--lv-gradient-brand:linear-gradient(135deg,#f64a8a 0%,#c92a6a 100%);
+		--lv-gradient-ink:linear-gradient(150deg,#262023 0%,#1a1a1a 55%,#2b1219 100%);
+		--lv-tiffany:#0abab5; --lv-gold:#d4a854;
+		--lv-ink:#1a1a1a; --lv-dim:#8a7a84; --lv-bg:#f8f5f7; --lv-surface:#f8f8f8;
+		--lv-line:#cbc3b8; --lv-card:#fff; --lv-green:#0abab5; --lv-red:#e05252;
+		--lv-font:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+	}
+	*{box-sizing:border-box;margin:0;padding:0}
+	body{font-family:var(--lv-font);background:#efe9ec;color:var(--lv-ink);padding:26px 14px 60px}
+	.wrap{max-width:1760px;margin:0 auto}
+	h1{font-size:21px;letter-spacing:-.3px}
+	.sub{color:#6b6468;font-size:13px;line-height:1.5;margin:6px 0 22px;max-width:900px}
+	.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px;align-items:start}
+	.col{display:flex;flex-direction:column;gap:10px}
+	.colhead{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.7px;color:#9a9298}
+	.colhead b{color:var(--lv-pink-dark)}
+	.phone{
+		width:300px;background:var(--lv-bg);border-radius:32px;align-self:center;
+		box-shadow:0 18px 44px rgba(26,20,23,.30),0 0 0 8px #1e1f21;overflow:hidden;position:relative;
+	}
+	.screen{height:640px;overflow-y:auto;padding-bottom:110px;scroll-behavior:smooth}
+	.screen::-webkit-scrollbar{width:0}
+	.head{
+		height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;
+		background:var(--lv-gradient-ink);color:#fff;position:sticky;top:0;z-index:4;
+	}
+	.head .t{font-size:13.5px;font-weight:700}
+	.head .on{font-size:11px;color:#7ee2b8;display:flex;align-items:center;gap:5px}
+	.head .on i{width:7px;height:7px;border-radius:99px;background:#2fc466;display:inline-block}
+	.badge{
+		font-size:10px;font-weight:800;border-radius:7px;padding:3px 8px;background:rgba(255,255,255,.14);color:#ffd9e8;
+	}
+	/* ---------- Карточка заказа (общая) ---------- */
+	.card{
+		margin:10px 12px 0;background:var(--lv-card);border:1px solid var(--lv-line);border-radius:16px;padding:12px 14px;
+	}
+	.card .top{display:flex;align-items:center;gap:8px}
+	.card .fee{font-size:19px;font-weight:800;letter-spacing:-.3px}
+	.card .eta{font-size:11px;color:var(--lv-dim)}
+	.card .chips{display:flex;gap:6px;margin-left:auto}
+	.chip{font-size:10px;font-weight:700;border-radius:7px;padding:3px 7px;background:var(--lv-surface);color:var(--lv-dim)}
+	.chip.pink{background:#fde8f1;color:var(--lv-pink-dark)}
+	.chip.tiff{background:#e0f7f6;color:#076562}
+	.card .route{margin-top:10px;border-left:2px solid var(--lv-line);padding-left:12px;display:flex;flex-direction:column;gap:8px}
+	.stop .st{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--lv-dim)}
+	.stop .sa{font-size:12.5px;font-weight:600}
+	.stop .sd{font-size:11px;color:var(--lv-dim)}
+	.stop:first-child{border-left:0;padding-left:0}
+	.btns{display:flex;gap:8px;margin-top:11px}
+	.btn{
+		flex:1;border:0;border-radius:999px;padding:11px 0;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;
+		transition:.15s;
+	}
+	.btn.decline{background:var(--lv-surface);color:var(--lv-dim);border:1px solid var(--lv-line)}
+	.btn.accept{background-image:var(--lv-gradient-brand);color:#fff}
+	.btn.tiff{background:linear-gradient(90deg,#0abab5,#078d89);color:#fff}
+	.btn:active{filter:brightness(.94)}
+	.btn.wide{flex:2}
+	/* ---------- Вариант B: чекбоксы ---------- */
+	.check{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(203,195,184,.35);cursor:pointer}
+	.check:last-child{border-bottom:0}
+	.box{width:22px;height:22px;border-radius:8px;border:2px solid var(--lv-line-strong,#b5aca1);flex:0 0 auto;display:flex;align-items:center;justify-content:center}
+	.check.on .box{background:var(--lv-pink-dark);border-color:var(--lv-pink-dark)}
+	.box svg{opacity:0}
+	.check.on .box svg{opacity:1}
+	/* ---------- Нижние плашки ---------- */
+	.dock{position:absolute;left:0;right:0;bottom:0;padding:10px 12px calc(12px + 6px);background:transparent;pointer-events:none}
+	.pill{
+		pointer-events:auto;margin:0 auto;width:fit-content;display:flex;align-items:center;gap:8px;
+		background:var(--lv-gradient-ink);color:#fff;border-radius:999px;padding:10px 16px;
+		box-shadow:0 10px 24px rgba(26,20,23,.4);cursor:pointer;font-size:12.5px;font-weight:700;
+	}
+	.pill i{width:8px;height:8px;border-radius:99px;background:#2fc466}
+	.pill .n{background:rgba(255,255,255,.16);border-radius:99px;padding:1px 8px;font-size:11px}
+	/* ---------- Wolt-бандл ---------- */
+	.bundle-fee{
+		background:linear-gradient(90deg,#f7edda,#fbf5ea);border:1px solid #ecd9b4;border-radius:12px;
+		padding:8px 11px;margin-top:10px;font-size:12px;color:#8a5a00;display:flex;gap:8px;align-items:center;
+	}
+	/* Плашка нового оффера поверх активного (вариант A) */
+	.overlay{
+		position:absolute;left:10px;right:10px;bottom:64px;background:#fff;border-radius:16px;z-index:5;
+		box-shadow:0 14px 34px rgba(26,20,23,.35);padding:12px 14px;border:1px solid var(--lv-line);
+		animation:pop .35s ease;
+	}
+	@keyframes pop{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+	.overlay .new{font-size:10px;font-weight:800;color:#fff;background:var(--lv-gradient-brand);border-radius:7px;padding:3px 8px;display:inline-block;margin-bottom:7px}
+	.timer{height:4px;border-radius:99px;background:var(--lv-surface);margin-top:9px;overflow:hidden}
+	.timer i{display:block;height:100%;background:var(--lv-gradient-brand);animation:tt 10s linear forwards}
+	@keyframes tt{from{width:100%}to{width:0}}
+	.expl{background:#fff;border:1px solid #e6dee2;border-radius:16px;padding:14px 16px;font-size:12.5px;line-height:1.55;color:#4b4448}
+	.expl b{color:var(--lv-ink)}
+	.expl .refs{margin-top:8px;font-size:11px;color:#9a9298}
+</style>
+</head>
+<body>
+<div class="wrap">
+	<h1>Кабинет курьера · Карточки офферов (#91 P1)</h1>
+	<p class="sub">4 варианта одного кейса: у курьера есть активный заказ №153, приходит новый оффер. Всё интерактивно — принимай/отклоняй, переключай. Паттерны взяты из ресерча 7 сервисов (Uber, Deliveroo, Wolt, DoorDash, Glovo, Bolt, Яндекс). Токены — кабинета курьера lovii-cabinets.</p>
+	<div class="row">
+
+		<!-- ============ A. STACK: активный + оффер-оверлей ============ -->
+		<div class="col">
+			<div class="colhead">A · <b>Стек</b> — активный заказ + оффер-карточка поверх (Uber / Deliveroo)</div>
+			<div class="phone">
+				<div class="screen">
+					<div class="head">
+						<div class="t">Курьер Лови</div>
+						<div class="on"><i></i> На линии</div>
+					</div>
+					<div class="card">
+						<div class="top">
+							<div><div class="fee">582 ₽</div><div class="eta">Активный заказ · №153</div></div>
+							<div class="chips"><span class="chip tiff">Забрал</span><span class="chip">4,1 км</span></div>
+						</div>
+						<div class="route">
+							<div class="stop"><div class="st">Доставка</div><div class="sa">Белы Куна, 15к2</div><div class="sd">кв. 44 · Андрей · 35–50 мин</div></div>
+						</div>
+						<div class="btns"><button class="btn tiff" onclick="alert('Открыт экран активной доставки')">В пути →</button></div>
+					</div>
+				</div>
+				<div class="overlay" id="ovA">
+					<span class="new">НОВЫЙ ЗАКАЗ</span>
+					<div class="top">
+						<div><div class="fee">640 ₽</div><div class="eta">№158 · тот же район</div></div>
+						<div class="chips"><span class="chip pink">+58 ₽ к маршруту</span></div>
+					</div>
+					<div class="route">
+						<div class="stop"><div class="st">Забрать</div><div class="sa">Пышка · Белы Куна, 4к1</div><div class="sd">тот же терминал, что №153</div></div>
+						<div class="stop"><div class="st">Доставить</div><div class="sa">Лебедева, 6</div><div class="sd">+7 мин к маршруту</div></div>
+					</div>
+					<div class="timer"><i></i></div>
+					<div class="btns">
+						<button class="btn decline" onclick="hide('ovA','resultA','Отклонён — уйдёт другому курьеру')">✕</button>
+						<button class="btn accept wide" onclick="hide('ovA','resultA','Принят → станет вторым активным')">Принять · 640 ₽</button>
+					</div>
+				</div>
+				<div class="dock" id="resultA"></div>
+			</div>
+			<div class="expl">
+				<b>Суть:</b> активный заказ всегда один на экране; оффер приходит карточкой поверх с таймером (как Wolt: 60 сек — не принял, ушёл другому). Видна связка «тот же терминал / +N мин к маршруту» — курьер понимает, зачем это выгодно.
+				<div class="refs">Референсы: deliveroo-stacked-offer.png, wolt-pickup-info.png, uber-stacked-nav.jpeg</div>
+			</div>
+		</div>
+
+		<!-- ============ B. СПИСОК-ЧЕКБОКСЫ (Deliveroo Order Manager) ============ -->
+		<div class="col">
+			<div class="colhead">B · <b>Список</b> — карточки заказов с чекбоксами (Deliveroo Order Manager)</div>
+			<div class="phone">
+				<div class="screen">
+					<div class="head">
+						<div class="t">Курьер Лови</div>
+						<div class="badge">Заказов: 2</div>
+					</div>
+					<div class="card">
+						<div class="top">
+							<div><div class="fee">582 ₽</div><div class="eta">№153 · Забрал, в пути</div></div>
+							<div class="chips"><span class="chip tiff">активный</span></div>
+						</div>
+						<div class="route">
+							<div class="stop"><div class="st">Доставка</div><div class="sa">Белы Куна, 15к2 · кв. 44</div></div>
+						</div>
+						<div class="btns"><button class="btn tiff" onclick="alert('Экран активной доставки')">Продолжить →</button></div>
+					</div>
+					<div class="card">
+						<div class="top">
+							<div><div class="fee">640 ₽</div><div class="eta">№158 · ожидает</div></div>
+							<div class="chips"><span class="chip pink">новый</span></div>
+						</div>
+						<div class="route">
+							<div class="stop"><div class="st">Забрать</div><div class="sa">Пышка · Белы Куна, 4к1</div></div>
+							<div class="stop"><div class="st">Доставить</div><div class="sa">Лебедева, 6</div></div>
+						</div>
+						<div class="btns">
+							<button class="btn decline" onclick="hide(null,'resultB','№158 отклонён')">Отклонить</button>
+							<button class="btn accept wide" onclick="hide(null,'resultB','№158 принят')">Принять · 640 ₽</button>
+						</div>
+					</div>
+					<div class="card">
+						<div class="top">
+							<div class="fee" style="font-size:14px">Сборка в терминале</div>
+							<div class="chips"><span class="chip">по чекбоксам</span></div>
+						</div>
+						<div class="check" onclick="this.classList.toggle('on')">
+							<div class="box"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 6.5L4.8 9L10 3.5" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+							<div><div style="font-size:12.5px;font-weight:600">№153 · Круассан ×2</div><div style="font-size:10.5px;color:var(--lv-dim)">полка A-12</div></div>
+						</div>
+						<div class="check" onclick="this.classList.toggle('on')">
+							<div class="box"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 6.5L4.8 9L10 3.5" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+							<div><div style="font-size:12.5px;font-weight:600">№158 · Хлеб ×1</div><div style="font-size:10.5px;color:var(--lv-dim)">полка A-13</div></div>
+						</div>
+						<div class="btns"><button class="btn tiff wide" onclick="alert('Отметил как собранные')">Я всё забрал</button></div>
+					</div>
+				</div>
+				<div class="dock" id="resultB"></div>
+			</div>
+			<div class="expl">
+				<b>Суть:</b> каждый заказ — своя карточка в списке («each order appears as its own order card»); при сборке в терминале — чекбоксы «отметил, что забрал» (паттерн Deliveroo «Tick orders to continue»). Максимум прозрачности, но экран длиннее.
+				<div class="refs">Референсы: deliveroo-stacked-offer.png (чекбоксы в Order Manager)</div>
+			</div>
+		</div>
+
+		<!-- ============ C. БАНДЛ-КАРТОЧКА (Wolt) ============ -->
+		<div class="col">
+			<div class="colhead">C · <b>Бандл</b> — одна карточка: 1 пикап → 2 дропа (Wolt)</div>
+			<div class="phone">
+				<div class="screen">
+					<div class="head">
+						<div class="t">Курьер Лови</div>
+						<div class="on"><i></i> На линии</div>
+					</div>
+					<div class="card">
+						<div class="top">
+							<div><div class="fee">1 222 ₽</div><div class="eta">Два заказа · один пикап</div></div>
+							<div class="chips"><span class="chip pink">бандл</span><span class="chip">2 дропа</span></div>
+						</div>
+						<div class="route">
+							<div class="stop"><div class="st">1 · Забрать оба</div><div class="sa">Пышка · Белы Куна, 4к1</div><div class="sd">заказы №153 + №158 рядом на полке</div></div>
+							<div class="stop"><div class="st">2 · Доставить</div><div class="sa">Белы Куна, 15к2 · кв. 44</div><div class="sd">№153 · +12 мин</div></div>
+							<div class="stop"><div class="st">3 · Доставить</div><div class="sa">Лебедева, 6</div><div class="sd">№158 · +7 мин после</div></div>
+						</div>
+						<div class="bundle-fee">
+							<svg width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M2.5 8.5l3 3L12.5 4" stroke="#8a5a00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+							<span>Доплата за второй заказ <b>+58 ₽</b> уже включена. Порядок ведёт приложение.</span>
+						</div>
+						<div class="btns">
+							<button class="btn decline" onclick="hide(null,'resultC','Бандл отклонён целиком')">✕</button>
+							<button class="btn tiff wide" onclick="hide(null,'resultC','Бандл принят')">Принять бандл · 1 222 ₽</button>
+						</div>
+					</div>
+				</div>
+				<div class="dock" id="resultC"></div>
+			</div>
+			<div class="expl">
+				<b>Суть:</b> общий фи за весь таск, один пикап — несколько дропов, порядок ведёт приложение (Wolt task-карточка). Минимум tap'ов, максимум ясности маршрута; отклонение — целиком бандла.
+				<div class="refs">Референсы: wolt-pickup-info.png</div>
+			</div>
+		</div>
+
+		<!-- ============ D. СЧЁТЧИК + МАРШРУТ (Uber / Яндекс) ============ -->
+		<div class="col">
+			<div class="colhead">D · <b>Счётчик</b> — пилюля «Доставки (2)» + маршрут ведёт приложение (Uber / Яндекс)</div>
+			<div class="phone">
+				<div class="screen">
+					<div class="head">
+						<div class="t">Курьер Лови</div>
+						<div class="on"><i></i> На линии</div>
+					</div>
+					<div class="card">
+						<div class="top">
+							<div><div class="fee">582 ₽</div><div class="eta">Текущая точка маршрута</div></div>
+							<div class="chips"><span class="chip tiff">забрал</span></div>
+						</div>
+						<div class="route">
+							<div class="stop"><div class="st">Сейчас</div><div class="sa">Белы Куна, 15к2 · кв. 44</div><div class="sd">№153 · осталось 1,2 км · 9 мин</div></div>
+							<div class="stop"><div class="st">Далее</div><div class="sa">Лебедева, 6</div><div class="sd">№158 · после текущей</div></div>
+						</div>
+						<div class="btns"><button class="btn tiff wide" onclick="alert('Я на месте')">Я на месте</button></div>
+					</div>
+				</div>
+				<div class="dock">
+					<div class="pill" onclick="alert('Список доставок: №153 (в пути) · №158 (ожидает)')">Доставки <span class="n">2</span> · ведём по маршруту</div>
+				</div>
+			</div>
+			<div class="expl">
+				<b>Суть:</b> минимум UI — «сейчас → далее», счётчик-пилюля внизу (`Delivery (2)` у Uber, счётчик в шапке у Яндекса). Порядок задаёт диспетчер, курьер не выбирает. Максимальная простота, но оффер нового заказа показывается отдельно (как в A).
+				<div class="refs">Референсы: uber-stacked-nav.jpeg, yandex-courier-route.png</div>
+			</div>
+		</div>
+	</div>
+</div>
+<script>
+	function hide(ovId, resId, text){
+		if (ovId) document.getElementById(ovId).style.display = "none";
+		var r = document.getElementById(resId);
+		r.innerHTML = '<div class="pill" style="background:linear-gradient(150deg,#262023,#1a1a1a)">'+text+'</div>';
+		setTimeout(function(){ r.innerHTML = ""; }, 4000);
+	}
+</script>
+</body>
+</html>
